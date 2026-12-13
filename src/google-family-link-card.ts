@@ -328,6 +328,14 @@ class GoogleFamilyLinkCard extends HTMLElement {
         font-size: 18px; font-weight: 700; line-height: 1.1;
         color: var(--primary-text-color);
       }
+      .bubble-h {
+        font-size: 16px; font-weight: 700; line-height: 1.15;
+        color: var(--primary-text-color);
+      }
+      .bubble-m {
+        font-size: 13px; font-weight: 600; line-height: 1.15;
+        color: var(--primary-text-color);
+      }
       .bubble-lbl {
         font-size: 9px; text-transform: uppercase; letter-spacing: .5px;
         color: var(--secondary-text-color);
@@ -520,7 +528,16 @@ class GoogleFamilyLinkCard extends HTMLElement {
 
         <div class="st-section">
           <div class="time-bubble">
-            <span class="bubble-time">${minutesToDisplay(used, t)}</span>
+            ${(() => {
+              const total = Math.max(0, Math.round(used ?? 0));
+              const h = Math.floor(total / 60);
+              const m = total % 60;
+              if (h > 0) {
+                const [hp, mp] = t.minutes_format_parts(h, m);
+                return `<span class="bubble-h">${escapeHtml(hp)}</span><span class="bubble-m">${escapeHtml(mp)}</span>`;
+              }
+              return `<span class="bubble-time">${minutesToDisplay(used, t)}</span>`;
+            })()}
             <span class="bubble-lbl">${t.today}</span>
           </div>
           <div class="st-meta">

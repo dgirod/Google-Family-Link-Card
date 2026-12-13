@@ -1,4 +1,5 @@
 type MinuteFormatter = (h: number, m: number) => string;
+type MinutePartFormatter = (h: number, m: number) => [string, string];
 
 export interface Translations {
   screen_time_today: string;
@@ -26,6 +27,7 @@ export interface Translations {
   today: string;
   with_limit: string;
   minutes_format: MinuteFormatter;
+  minutes_format_parts: MinutePartFormatter;
 }
 
 export const TRANSLATIONS: Record<string, Translations> = {
@@ -55,6 +57,7 @@ export const TRANSLATIONS: Record<string, Translations> = {
     today: "Today",
     with_limit: "with time limit",
     minutes_format: (h, m) => (h > 0 ? `${h}h ${m}m` : `${m}m`),
+    minutes_format_parts: (h, m) => [`${h}h`, `${m}m`],
   },
   de: {
     screen_time_today: "Bildschirmzeit Heute",
@@ -82,6 +85,7 @@ export const TRANSLATIONS: Record<string, Translations> = {
     today: "Heute",
     with_limit: "mit Zeitlimit",
     minutes_format: (h, m) => (h > 0 ? `${h} Std ${m} Min` : `${m} Min`),
+    minutes_format_parts: (h, m) => [`${h} Std`, `${m} Min`],
   },
 };
 
