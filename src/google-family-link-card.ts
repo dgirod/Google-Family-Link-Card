@@ -3,7 +3,7 @@ import { getTranslations, type Translations } from "./translations";
 import { minutesToDisplay, formatTime, escapeHtml, slugToName, packageToMdiIcon } from "./utils";
 import { GoogleFamilyLinkCardEditor } from "./editor";
 
-const CARD_VERSION = "1.3.3";
+const CARD_VERSION = "1.3.4";
 
 class GoogleFamilyLinkCard extends HTMLElement {
   private _hass: HomeAssistant | null = null;
@@ -314,6 +314,7 @@ class GoogleFamilyLinkCard extends HTMLElement {
       }
       .child-name { font-size: 20px; font-weight: 500; color: var(--primary-text-color); flex: 1; }
       .header-icon { color: var(--secondary-text-color); opacity: .6; }
+      .fl-logo { width: 28px; height: 28px; flex-shrink: 0; }
 
       /* Screen-time total — no progress ring */
       .st-section { display: flex; align-items: center; gap: 16px; padding: 14px 16px 16px; }
@@ -523,7 +524,20 @@ class GoogleFamilyLinkCard extends HTMLElement {
         <div class="card-header">
           <div class="avatar">${initial}</div>
           <span class="child-name">${name}</span>
-          <ha-icon icon="mdi:account-child" class="header-icon"></ha-icon>
+          <svg class="fl-logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="flg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4FC3F7"/>
+                <stop offset="100%" stop-color="#43A047"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="24" fill="url(#flg)"/>
+            <circle cx="17" cy="14" r="5" fill="white"/>
+            <path d="M9 34 Q9 25 17 25 Q25 25 25 34Z" fill="white"/>
+            <circle cx="32" cy="16" r="4" fill="white"/>
+            <path d="M25 34 Q25 27 32 27 Q39 27 39 34Z" fill="white"/>
+            <line x1="22" y1="17" x2="28" y2="18" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
         </div>
 
         <div class="st-section">
