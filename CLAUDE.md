@@ -18,18 +18,20 @@ dist/                   ← Gebauter Output (NICHT manuell bearbeiten)
   build-dist.yml        ← Auto-Build bei Push auf main
   auto-release.yml      ← Auto-Release bei Versionsänderung
   release.yml           ← Release-Asset bei Tag-Push (Legacy)
-hacs.json               ← HACS-Konfiguration + Version
+  hacs-validate.yml     ← HACS-Prüfung (Voraussetzung für den offiziellen Marketplace)
+hacs.json               ← HACS-Konfiguration (ohne Version!)
 package.json            ← npm-Konfiguration + Version
 rollup.config.js        ← Build-Konfiguration
 tsconfig.json           ← TypeScript-Konfiguration
 ```
 
 ## Versionierung
-Bei jedem Release müssen **drei Stellen** synchron aktualisiert werden:
+Bei jedem Release müssen **zwei Stellen** synchron aktualisiert werden:
 
-1. `hacs.json` → `"version": "x.y.z"`
-2. `package.json` → `"version": "x.y.z"`
-3. `src/google-family-link-card.ts` → `const CARD_VERSION = "x.y.z";`
+1. `package.json` → `"version": "x.y.z"`
+2. `src/google-family-link-card.ts` → `const CARD_VERSION = "x.y.z";`
+
+`hacs.json` darf **kein** `version`-Feld (und keine anderen Felder außerhalb des HACS-Schemas) enthalten, sonst schlägt die HACS-Prüfung fehl.
 
 ## Branch-Strategie
 - **Direkt auf `main` committen** — keine Feature-Branches erstellen.
@@ -39,7 +41,7 @@ Bei jedem Release müssen **drei Stellen** synchron aktualisiert werden:
 Der Build- und Release-Prozess ist vollständig automatisiert:
 
 1. Push auf `main` → `build-dist.yml` baut `dist/google-family-link-card.js` automatisch
-2. Versionsänderung in `hacs.json` → `auto-release.yml` erstellt automatisch Git-Tag + GitHub Release
+2. Versionsänderung in `package.json` → `auto-release.yml` erstellt automatisch Git-Tag + GitHub Release
 
 **Wichtig:** Niemals `dist/` manuell bearbeiten oder committen. Das erledigt der Workflow.
 
@@ -55,7 +57,7 @@ Der Build- und Release-Prozess ist vollständig automatisiert:
 - Build-Befehl: `npm run build` (Rollup)
 - Die Karte nutzt LitElement / lit-html
 - Entity-Naming-Pattern: `sensor.<child>_family_link_<child>_*`
-- HACS erkennt Versionen über GitHub Releases oder Fallback via `hacs.json` auf `main`
+- HACS erkennt Versionen über GitHub Releases
 
 ## Semantic Versioning
 - **Patch** (x.y.Z): Bugfixes, kleine Korrekturen
