@@ -47,7 +47,7 @@ Der Build- und Release-Prozess ist vollständig automatisiert:
 
 ## Was Claude Code tun soll
 1. Source-Dateien in `src/` bearbeiten
-2. Bei neuen Features/Fixes: Version in allen 3 Stellen hochzählen
+2. Bei neuen Features/Fixes: Version an beiden Stellen hochzählen (siehe Versionierung)
 3. Direkt auf `main` committen und pushen
 4. **Nicht** versuchen Git-Tags zu pushen (wird vom Proxy blockiert)
 5. **Nicht** `dist/` bearbeiten (wird automatisch gebaut)
