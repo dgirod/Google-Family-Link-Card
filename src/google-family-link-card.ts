@@ -3,7 +3,7 @@ import { getTranslations, type Translations } from "./translations";
 import { minutesToDisplay, formatTime, escapeHtml, slugToName, packageToMdiIcon } from "./utils";
 import { GoogleFamilyLinkCardEditor } from "./editor";
 
-const CARD_VERSION = "1.4.0";
+const CARD_VERSION = "1.4.1";
 
 class GoogleFamilyLinkCard extends HTMLElement {
   private _hass: HomeAssistant | null = null;
@@ -242,6 +242,17 @@ class GoogleFamilyLinkCard extends HTMLElement {
       </div>`;
   }
 
+  /** Today's planned window from time.<child>_family_link_<weekday>_<kind>_start/_end. */
+  private _plannedRange(kind: "bedtime" | "school_time"): string {
+    const t   = this._t();
+    const day = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][new Date().getDay()];
+    const base = `time.${this._config!.child}_family_link_${day}_${kind}`;
+    const hhmm = (v: string | undefined) => (v && /^\d{1,2}:\d{2}/.test(v) ? v.slice(0, 5) : "");
+    const start = hhmm(this._e(`${base}_start`)?.state);
+    const end   = hhmm(this._e(`${base}_end`)?.state);
+    return start && end ? `${t.from} ${start} ${t.to} ${end}` : "";
+  }
+
   private _schedulesHtml(): string {
     const t     = this._t();
     const cp    = this._childPrefix();
@@ -250,55 +261,35 @@ class GoogleFamilyLinkCard extends HTMLElement {
     const bedToggleId    = this._config!.show_bedtime_toggle     ? childBedSw?.entity_id    ?? "" : "";
     const schoolToggleId = this._config!.show_school_time_toggle ? childSchoolSw?.entity_id ?? "" : "";
 
-    let bedHtml = "", schoolHtml = "";
-
+    // Device sensors carry the window that is currently running (e.g. from a manual
+    // activation until midnight), so the configured plan takes precedence.
+    let bedBin: HassEntity | null = null, schoolBin: HassEntity | null = null;
     for (const device of this._config!.devices) {
       const dp = this._dp(device);
-      const bedBin    = this._e(`binary_sensor.${dp}_bedtime_active`);
-      const schoolBin = this._e(`binary_sensor.${dp}_school_time_active`);
-
-      if (!bedHtml && bedBin) {
-        bedHtml = this._scheduleItemHtml(
-          "mdi:sleep", t.bedtime,
-          `${t.from} ${formatTime(bedBin.attributes.bedtime_start)} ${t.to} ${formatTime(bedBin.attributes.bedtime_end)}`,
-          bedBin.state === "on",
-          childBedSw?.state === "on" ?? false,
-          bedToggleId,
-        );
-      }
-      if (!schoolHtml && schoolBin) {
-        // school_time entities may not have start/end attributes
-        const hasSchedule = schoolBin.attributes.school_time_start || schoolBin.attributes.schooltime_start;
-        const startTime = schoolBin.attributes.school_time_start ?? schoolBin.attributes.schooltime_start;
-        const endTime   = schoolBin.attributes.school_time_end   ?? schoolBin.attributes.schooltime_end;
-        const timeRange = hasSchedule
-          ? `${t.from} ${formatTime(startTime)} ${t.to} ${formatTime(endTime)}`
-          : "";
-
-        schoolHtml = this._scheduleItemHtml(
-          "mdi:school", t.school_time,
-          timeRange,
-          schoolBin.state === "on",
-          childSchoolSw?.state === "on" ?? false,
-          schoolToggleId,
-        );
-      }
-      if (bedHtml && schoolHtml) break;
+      bedBin    ??= this._e(`binary_sensor.${dp}_bedtime_active`);
+      schoolBin ??= this._e(`binary_sensor.${dp}_school_time_active`);
     }
 
-    // Fallback: child-level switches only (no time details)
-    if (!bedHtml && childBedSw) {
-      bedHtml = this._scheduleItemHtml(
-        "mdi:sleep", t.bedtime, "", false,
-        childBedSw.state === "on", bedToggleId,
-      );
-    }
-    if (!schoolHtml && childSchoolSw) {
-      schoolHtml = this._scheduleItemHtml(
-        "mdi:school", t.school_time, "", false,
-        childSchoolSw.state === "on", schoolToggleId,
-      );
-    }
+    const binRange = (bin: HassEntity | null, startKeys: string[], endKeys: string[]): string => {
+      if (!bin) return "";
+      const pick = (keys: string[]) => keys.map((k) => bin.attributes[k]).find((v) => v);
+      const start = pick(startKeys), end = pick(endKeys);
+      return start && end ? `${t.from} ${formatTime(start)} ${t.to} ${formatTime(end)}` : "";
+    };
+
+    const bedRange = this._plannedRange("bedtime")
+      || binRange(bedBin, ["bedtime_start"], ["bedtime_end"]);
+    const schoolRange = this._plannedRange("school_time")
+      || binRange(schoolBin, ["school_time_start", "schooltime_start"], ["school_time_end", "schooltime_end"]);
+
+    const bedHtml = bedBin || childBedSw ? this._scheduleItemHtml(
+      "mdi:sleep", t.bedtime, bedRange,
+      bedBin?.state === "on", childBedSw?.state === "on", bedToggleId,
+    ) : "";
+    const schoolHtml = schoolBin || childSchoolSw ? this._scheduleItemHtml(
+      "mdi:school", t.school_time, schoolRange,
+      schoolBin?.state === "on", childSchoolSw?.state === "on", schoolToggleId,
+    ) : "";
     return bedHtml + schoolHtml;
   }
 
