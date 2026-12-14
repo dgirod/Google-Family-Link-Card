@@ -34,14 +34,18 @@ This card only **displays** data — it needs the [HAFamilyLink](https://github.
 
 ---
 
-## Installation via HACS
+## Installation via the Marketplace
 
-1. Open HACS in your Home Assistant instance.
-2. Go to **Frontend** → click the three-dot menu (⋮) → **Custom repositories**.
-3. Add `https://github.com/dgirod/Google-Family-Link-Card` as category **Dashboard**.
-4. Click **Download** on the Google Family Link Card.
-5. Reload your browser (Ctrl+Shift+R) so Home Assistant picks up the new resource.
-6. Edit a dashboard → **Add Card** → search for **Google Family Link Card**.
+The quickest way is this button. It opens the card directly in your Home Assistant's Marketplace:
+
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dgirod&repository=Google-Family-Link-Card&category=plugin)
+
+Then:
+1. Click **Download**.
+2. Reload your browser (Ctrl+Shift+R) so Home Assistant picks up the new resource.
+3. Edit a dashboard → **Add Card** → search for **Google Family Link Card**.
+
+**Without the button:** In the Marketplace, open the custom repositories via the three-dot menu (⋮) in the top right, add `https://github.com/dgirod/Google-Family-Link-Card` as type **Dashboard**, then continue as above.
 
 ---
 
@@ -124,7 +128,7 @@ For troubleshooting, these are the entities the card reads (created by HAFamilyL
 
 **No devices shown** — device slugs aren't auto-added; pick them in the visual editor, or add them under `devices:` in YAML. Verify they exist as `sensor.<device>_screen_time_remaining`.
 
-**Card doesn't update after a new release** — HACS/browser caching; check the version in HACS, then hard-refresh (Ctrl+Shift+R).
+**Card doesn't update after a new release** — Marketplace/browser caching; check the version in the Marketplace, then hard-refresh (Ctrl+Shift+R).
 
 ---
 

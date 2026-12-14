@@ -34,14 +34,18 @@ Die Karte **zeigt** nur Daten an. Zuerst muss die Integration [HAFamilyLink](htt
 
 ---
 
-## Installation über HACS
+## Installation über den Marketplace
 
-1. HACS in deinem Home Assistant öffnen.
-2. Oben rechts das Drei-Punkte-Menü (⋮) → **Benutzerdefinierte Repositories**.
-3. `https://github.com/dgirod/Google-Family-Link-Card` mit dem Typ **Dashboard** hinzufügen.
-4. Bei Google Family Link Card auf **Herunterladen** klicken.
-5. Den Browser neu laden (Strg+Shift+R), damit Home Assistant die neue Ressource lädt.
-6. Ein Dashboard bearbeiten → **Karte hinzufügen** → nach **Google Family Link Card** suchen.
+Am schnellsten geht es mit diesem Knopf. Er öffnet die Karte direkt im Marketplace deines Home Assistant:
+
+[![In Home Assistant öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dgirod&repository=Google-Family-Link-Card&category=plugin)
+
+Danach:
+1. Auf **Herunterladen** klicken.
+2. Den Browser neu laden (Strg+Shift+R), damit Home Assistant die neue Ressource lädt.
+3. Ein Dashboard bearbeiten → **Karte hinzufügen** → nach **Google Family Link Card** suchen.
+
+**Ohne Knopf:** Im Marketplace oben rechts über das Drei-Punkte-Menü (⋮) die benutzerdefinierten Repositories öffnen, `https://github.com/dgirod/Google-Family-Link-Card` mit dem Typ **Dashboard** hinzufügen und dann wie oben weitermachen.
 
 ---
 
@@ -124,7 +128,7 @@ Zur Fehlersuche: Diese Entitäten liest die Karte (alle von HAFamilyLink erzeugt
 
 **Keine Geräte sichtbar** — Geräte werden nicht automatisch hinzugefügt. Wähle sie im grafischen Editor aus oder trage sie in YAML unter `devices:` ein. Prüfe, ob es `sensor.<gerät>_screen_time_remaining` gibt.
 
-**Karte ändert sich nach einem neuen Release nicht** — HACS oder der Browser speichern die alte Version zwischen. Prüfe die Version in HACS und lade die Seite dann hart neu (Strg+Shift+R).
+**Karte ändert sich nach einem neuen Release nicht** — Der Marketplace oder der Browser speichern die alte Version zwischen. Prüfe die Version im Marketplace und lade die Seite dann hart neu (Strg+Shift+R).
 
 ---
 
