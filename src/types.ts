@@ -6,6 +6,8 @@ export interface FamilyLinkCardConfig {
   show_apps?: boolean;
   max_apps?: number;
   show_schedules?: boolean;
+  show_bedtime_toggle?: boolean;
+  show_school_time_toggle?: boolean;
   name?: string;
 }
 

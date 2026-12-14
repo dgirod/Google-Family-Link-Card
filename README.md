@@ -54,6 +54,8 @@ This card only **displays** data — it needs the [HAFamilyLink](https://github.
 | `show_apps` | boolean | `true` | Show the App Usage section |
 | `max_apps` | number | `5` | Max number of apps shown (1–10) |
 | `show_schedules` | boolean | `true` | Show the Schedules section (bedtime / school time) |
+| `show_bedtime_toggle` | boolean | `true` | Show the on/off switch for bedtime (the row itself is always shown) |
+| `show_school_time_toggle` | boolean | `true` | Show the on/off switch for school time (the row itself is always shown) |
 
 ### Example
 
@@ -66,6 +68,8 @@ name: Amélie
 show_apps: true
 max_apps: 5
 show_schedules: true
+show_bedtime_toggle: true
+show_school_time_toggle: true
 ```
 
 The easiest way to configure the card is via the **visual editor** — it lists all children and devices it detects from your HAFamilyLink entities, so you rarely need to write YAML by hand.

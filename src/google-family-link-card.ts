@@ -3,7 +3,7 @@ import { getTranslations, type Translations } from "./translations";
 import { minutesToDisplay, formatTime, escapeHtml, slugToName, packageToMdiIcon } from "./utils";
 import { GoogleFamilyLinkCardEditor } from "./editor";
 
-const CARD_VERSION = "1.3.5";
+const CARD_VERSION = "1.4.0";
 
 class GoogleFamilyLinkCard extends HTMLElement {
   private _hass: HomeAssistant | null = null;
@@ -33,6 +33,8 @@ class GoogleFamilyLinkCard extends HTMLElement {
       show_apps: config.show_apps !== false,
       max_apps: Math.min(10, Math.max(1, config.max_apps ?? 5)),
       show_schedules: config.show_schedules !== false,
+      show_bedtime_toggle: config.show_bedtime_toggle !== false,
+      show_school_time_toggle: config.show_school_time_toggle !== false,
       name: config.name ?? "",
     };
     this._render();
@@ -245,6 +247,8 @@ class GoogleFamilyLinkCard extends HTMLElement {
     const cp    = this._childPrefix();
     const childBedSw    = this._e(`switch.${cp}_bedtime`);
     const childSchoolSw = this._e(`switch.${cp}_school_time`);
+    const bedToggleId    = this._config!.show_bedtime_toggle     ? childBedSw?.entity_id    ?? "" : "";
+    const schoolToggleId = this._config!.show_school_time_toggle ? childSchoolSw?.entity_id ?? "" : "";
 
     let bedHtml = "", schoolHtml = "";
 
@@ -259,7 +263,7 @@ class GoogleFamilyLinkCard extends HTMLElement {
           `${t.from} ${formatTime(bedBin.attributes.bedtime_start)} ${t.to} ${formatTime(bedBin.attributes.bedtime_end)}`,
           bedBin.state === "on",
           childBedSw?.state === "on" ?? false,
-          childBedSw?.entity_id ?? "",
+          bedToggleId,
         );
       }
       if (!schoolHtml && schoolBin) {
@@ -276,7 +280,7 @@ class GoogleFamilyLinkCard extends HTMLElement {
           timeRange,
           schoolBin.state === "on",
           childSchoolSw?.state === "on" ?? false,
-          childSchoolSw?.entity_id ?? "",
+          schoolToggleId,
         );
       }
       if (bedHtml && schoolHtml) break;
@@ -286,13 +290,13 @@ class GoogleFamilyLinkCard extends HTMLElement {
     if (!bedHtml && childBedSw) {
       bedHtml = this._scheduleItemHtml(
         "mdi:sleep", t.bedtime, "", false,
-        childBedSw.state === "on", childBedSw.entity_id,
+        childBedSw.state === "on", bedToggleId,
       );
     }
     if (!schoolHtml && childSchoolSw) {
       schoolHtml = this._scheduleItemHtml(
         "mdi:school", t.school_time, "", false,
-        childSchoolSw.state === "on", childSchoolSw.entity_id,
+        childSchoolSw.state === "on", schoolToggleId,
       );
     }
     return bedHtml + schoolHtml;

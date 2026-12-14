@@ -270,6 +270,14 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
           <input type="checkbox" id="show_schedules" ${cfg?.show_schedules !== false ? "checked" : ""} />
           <span class="toggle-lbl">Show Schedules section</span>
         </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="show_bedtime_toggle" ${cfg?.show_bedtime_toggle !== false ? "checked" : ""} />
+          <span class="toggle-lbl">Show Bedtime on/off switch</span>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" id="show_school_time_toggle" ${cfg?.show_school_time_toggle !== false ? "checked" : ""} />
+          <span class="toggle-lbl">Show School Time on/off switch</span>
+        </div>
       </div>`;
 
     this._attachEditorListeners();
@@ -288,7 +296,7 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
         this._fireChange();
       });
     });
-    ["name", "max_apps", "show_devices", "show_apps", "show_schedules"].forEach((id) => {
+    ["name", "max_apps", "show_devices", "show_apps", "show_schedules", "show_bedtime_toggle", "show_school_time_toggle"].forEach((id) => {
       const el = root.getElementById(id);
       if (!el) return;
       el.addEventListener("change", () => this._fireChange());
@@ -314,6 +322,8 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
     const showDevices   = (root.getElementById("show_devices")   as HTMLInputElement | null)?.checked ?? true;
     const showApps      = (root.getElementById("show_apps")      as HTMLInputElement | null)?.checked ?? true;
     const showSchedules = (root.getElementById("show_schedules") as HTMLInputElement | null)?.checked ?? true;
+    const showBedToggle    = (root.getElementById("show_bedtime_toggle")     as HTMLInputElement | null)?.checked ?? true;
+    const showSchoolToggle = (root.getElementById("show_school_time_toggle") as HTMLInputElement | null)?.checked ?? true;
 
     const config: FamilyLinkCardConfig = {
       ...this._config, child, devices,
@@ -321,6 +331,8 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
       show_devices: showDevices,
       show_apps: showApps,
       show_schedules: showSchedules,
+      show_bedtime_toggle: showBedToggle,
+      show_school_time_toggle: showSchoolToggle,
     };
     if (name) config.name = name; else delete config.name;
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
