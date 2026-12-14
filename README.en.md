@@ -34,6 +34,7 @@ This card only **displays** data — it needs the [HAFamilyLink](https://github.
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation via the Marketplace
 
 The quickest way is this button. It opens the card directly in your Home Assistant's Marketplace:
@@ -46,6 +47,7 @@ Then:
 3. Edit a dashboard → **Add Card** → search for **Google Family Link Card**.
 
 **Without the button:** In the Marketplace, open the custom repositories via the three-dot menu (⋮) in the top right, add `https://github.com/dgirod/Google-Family-Link-Card` as type **Dashboard**, then continue as above.
+<!-- ha-marketplace:exclude-end -->
 
 ---
 

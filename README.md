@@ -34,6 +34,7 @@ Die Karte **zeigt** nur Daten an. Zuerst muss die Integration [HAFamilyLink](htt
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation über den Marketplace
 
 Am schnellsten geht es mit diesem Knopf. Er öffnet die Karte direkt im Marketplace deines Home Assistant:
@@ -46,6 +47,7 @@ Danach:
 3. Ein Dashboard bearbeiten → **Karte hinzufügen** → nach **Google Family Link Card** suchen.
 
 **Ohne Knopf:** Im Marketplace oben rechts über das Drei-Punkte-Menü (⋮) die benutzerdefinierten Repositories öffnen, `https://github.com/dgirod/Google-Family-Link-Card` mit dem Typ **Dashboard** hinzufügen und dann wie oben weitermachen.
+<!-- ha-marketplace:exclude-end -->
 
 ---
 
