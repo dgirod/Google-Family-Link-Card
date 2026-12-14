@@ -34,13 +34,16 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Wait for dist build
+      - uses: actions/setup-node@v4
         if: steps.check_tag.outputs.exists == 'false'
-        run: sleep 30
+        with:
+          node-version: '22'
 
-      - name: Pull latest (including dist build)
+      - name: Build the card for this release
         if: steps.check_tag.outputs.exists == 'false'
-        run: git pull origin main
+        run: |
+          npm ci --legacy-peer-deps
+          npm run build
 
       - name: Create tag and release
         if: steps.check_tag.outputs.exists == 'false'
