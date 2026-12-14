@@ -2,7 +2,7 @@
 
 [![HACS Badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/release/dgirod/Google-Family-Link-Card.svg)](https://github.com/dgirod/Google-Family-Link-Card/releases)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](package.json)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [English](README.en.md) | **Deutsch**
 
