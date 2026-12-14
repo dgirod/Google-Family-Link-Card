@@ -6,6 +6,12 @@
 
 A Lovelace card for Home Assistant that displays **Google Family Link** screen time and device controls for your kids. It visualizes the entities created by the [HAFamilyLink](https://github.com/noiwid/HAFamilyLink) integration — one card per child, with per-device lock, bedtime/school-time status, bonus time, and app usage.
 
+## Screenshots
+
+| Zeit hinzufügen aktiviert | Ansichtsmodus ohne Zeitverlängerung |
+|:---:|:---:|
+| ![Zeit hinzufügen aktiviert](images/screenshot-add-time.png) | ![Ansichtsmodus ohne Zeitverlängerung](images/screenshot-view-only.png) |
+
 ---
 
 ## Features
