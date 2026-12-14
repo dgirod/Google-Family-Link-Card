@@ -3,12 +3,16 @@ import { getTranslations, type Translations } from "./translations";
 import { minutesToDisplay, formatTime, escapeHtml, slugToName, packageToMdiIcon } from "./utils";
 import { GoogleFamilyLinkCardEditor } from "./editor";
 
-const CARD_VERSION = "1.4.2";
+const CARD_VERSION = "1.5.0";
+// HAFamilyLink sets a switch optimistically and reverts it when Google rejects the change.
+const REVERT_CHECK_MS = 8000;
 
 class GoogleFamilyLinkCard extends HTMLElement {
   private _hass: HomeAssistant | null = null;
   private _config: Required<FamilyLinkCardConfig> | null = null;
   private _appsOpen = true;
+  private _busy = new Set<string>();
+  private _expected = new Map<string, string>();
 
   constructor() {
     super();
@@ -176,6 +180,8 @@ class GoogleFamilyLinkCard extends HTMLElement {
                       usedPct >= 80  ? "var(--warning-color,#ff9800)" : "var(--primary-color)";
 
     const dpE  = escapeHtml(dp);
+    const lockId = `switch.${dp}`;
+    const lockUnavail = this._unavailable(lockId);
 
     return `
       <div class="device-card">
@@ -184,9 +190,9 @@ class GoogleFamilyLinkCard extends HTMLElement {
           <span class="device-name">${devName}</span>
           ${lockSw ? `
             <button class="icon-btn${isLocked ? " locked" : ""}"
-              title="${escapeHtml(isLocked ? t.unlock : t.lock)}"
-              data-action="toggle-lock" data-dp="${dpE}">
-              <ha-icon icon="${isLocked ? "mdi:lock" : "mdi:lock-open-outline"}"></ha-icon>
+              title="${escapeHtml(lockUnavail ? t.unavailable : isLocked ? t.unlock : t.lock)}"
+              data-action="toggle-lock" data-dp="${dpE}"${this._disabledAttr(lockId)}>
+              <ha-icon icon="${lockUnavail ? "mdi:cloud-off-outline" : isLocked ? "mdi:lock" : "mdi:lock-open-outline"}"></ha-icon>
             </button>` : ""}
         </div>
         ${badges ? `<div class="badge-row">${badges}</div>` : ""}
@@ -210,11 +216,10 @@ class GoogleFamilyLinkCard extends HTMLElement {
           </div>` : ""}
         <div class="bonus-row">
           <span class="bonus-lbl">${t.add_time}:</span>
-          <button class="chip-btn" data-action="bonus" data-dp="${dpE}" data-minutes="15">+15 ${t.min}</button>
-          <button class="chip-btn" data-action="bonus" data-dp="${dpE}" data-minutes="30">+30 ${t.min}</button>
-          <button class="chip-btn" data-action="bonus" data-dp="${dpE}" data-minutes="60">+60 ${t.min}</button>
+          ${[15, 30, 60].map((m) => `
+            <button class="chip-btn" data-action="bonus" data-dp="${dpE}" data-minutes="${m}"${this._disabledAttr(`button.${dp}_${m}min`)}>+${m} ${t.min}</button>`).join("")}
           ${hasBonus ? `
-            <button class="chip-btn chip-danger" data-action="reset-bonus" data-dp="${dpE}">
+            <button class="chip-btn chip-danger" data-action="reset-bonus" data-dp="${dpE}"${this._disabledAttr(`button.${dp}_reset_bonus`)}>
               <ha-icon icon="mdi:close-circle-outline"></ha-icon>${escapeHtml(t.reset_bonus)}
             </button>` : ""}
         </div>
@@ -236,7 +241,7 @@ class GoogleFamilyLinkCard extends HTMLElement {
         <span class="sched-badge ${isActive ? "s-on" : "s-off"}">${escapeHtml(isActive ? t.active : t.inactive)}</span>
         ${entityId ? `
           <button class="toggle-btn ${isEnabled ? "t-on" : "t-off"}"
-            data-action="toggle-switch" data-entity="${escapeHtml(entityId)}">
+            ${this._unavailable(entityId) ? `title="${escapeHtml(t.unavailable)}" ` : ""}data-action="toggle-switch" data-entity="${escapeHtml(entityId)}"${this._disabledAttr(entityId)}>
             <ha-icon icon="${isEnabled ? "mdi:toggle-switch" : "mdi:toggle-switch-off-outline"}"></ha-icon>
           </button>` : ""}
       </div>`;
@@ -368,6 +373,7 @@ class GoogleFamilyLinkCard extends HTMLElement {
         display: flex; align-items: center; --mdc-icon-size: 20px; transition: background .15s;
       }
       .icon-btn:hover { background: var(--divider-color, rgba(0,0,0,.1)); }
+      button:disabled { opacity: .38; cursor: default; pointer-events: none; }
       .icon-btn.locked { color: var(--error-color, #db4437); }
 
       /* Badges */
@@ -462,7 +468,7 @@ class GoogleFamilyLinkCard extends HTMLElement {
     const t        = this._t();
     const cfg      = this._config;
     const name     = escapeHtml(this._childName());
-    const initial  = (this._childName()[0] ?? "?").toUpperCase();
+    const initial  = escapeHtml((this._childName()[0] ?? "?").toUpperCase());
     const used     = this._usedToday();
     const apps     = this._topApps();
     const maxMins  = apps.length > 0 ? Math.max(...apps.map((a) => a.minutes)) : 1;
@@ -538,7 +544,7 @@ class GoogleFamilyLinkCard extends HTMLElement {
           <div class="st-meta">
             <div class="st-title">${t.screen_time_today}</div>
             ${limitedDevices.length > 0
-              ? `<div class="st-subtitle">${limitedDevices.length} ${t.devices.toLowerCase()} ${t.with_limit}</div>`
+              ? `<div class="st-subtitle">${escapeHtml(t.devices_with_limit(limitedDevices.length))}</div>`
               : `<div class="st-subtitle">${t.no_limit}</div>`}
           </div>
         </div>
@@ -561,35 +567,73 @@ class GoogleFamilyLinkCard extends HTMLElement {
 
     root.querySelectorAll<HTMLElement>("[data-action='bonus']").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const dp      = btn.dataset.dp!;
-        const minutes = btn.dataset.minutes!;
         // HAFamilyLink button naming: button.<device>_<minutes>min (no "bonus_" prefix)
-        this._hass?.callService("button", "press", { entity_id: `button.${dp}_${minutes}min` });
-      });
-    });
-
-    root.querySelectorAll<HTMLElement>("[data-action='toggle-lock']").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const dp  = btn.dataset.dp!;
-        const eid = `switch.${dp}`;
-        const svc = this._e(eid)?.state === "on" ? "turn_off" : "turn_on";
-        this._hass?.callService("switch", svc, { entity_id: eid });
+        this._press(`button.${btn.dataset.dp!}_${btn.dataset.minutes!}min`);
       });
     });
 
     root.querySelectorAll<HTMLElement>("[data-action='reset-bonus']").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this._hass?.callService("button", "press", { entity_id: `button.${btn.dataset.dp!}_reset_bonus` });
-      });
+      btn.addEventListener("click", () => this._press(`button.${btn.dataset.dp!}_reset_bonus`));
+    });
+
+    root.querySelectorAll<HTMLElement>("[data-action='toggle-lock']").forEach((btn) => {
+      btn.addEventListener("click", () => this._toggle(`switch.${btn.dataset.dp!}`));
     });
 
     root.querySelectorAll<HTMLElement>("[data-action='toggle-switch']").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const eid = btn.dataset.entity!;
-        const svc = this._hass?.states?.[eid]?.state === "on" ? "turn_off" : "turn_on";
-        this._hass?.callService("switch", svc, { entity_id: eid });
-      });
+      btn.addEventListener("click", () => this._toggle(btn.dataset.entity!));
     });
+  }
+
+  // ── Actions ─────────────────────────────────────────────────────────────────
+
+  private _unavailable(entityId: string): boolean {
+    return this._e(entityId)?.state === "unavailable";
+  }
+
+  private _disabledAttr(entityId: string): string {
+    return this._unavailable(entityId) || this._busy.has(entityId) ? " disabled" : "";
+  }
+
+  private _press(entityId: string): void {
+    void this._call(entityId, "button", "press");
+  }
+
+  private _toggle(entityId: string): void {
+    const turnOn = this._e(entityId)?.state !== "on";
+    void this._call(entityId, "switch", turnOn ? "turn_on" : "turn_off", turnOn ? "on" : "off");
+  }
+
+  private async _call(entityId: string, domain: string, service: string, expected?: string): Promise<void> {
+    if (!this._hass || this._busy.has(entityId) || this._unavailable(entityId)) return;
+    this._busy.add(entityId);
+    this._render();
+    try {
+      await this._hass.callService(domain, service, { entity_id: entityId });
+    } catch {
+      // Home Assistant already shows a toast for failed actions.
+      return;
+    } finally {
+      this._busy.delete(entityId);
+      this._render();
+    }
+    if (expected) this._watchForRevert(entityId, expected);
+  }
+
+  private _watchForRevert(entityId: string, expected: string): void {
+    this._expected.set(entityId, expected);
+    window.setTimeout(() => {
+      if (this._expected.get(entityId) !== expected) return;
+      this._expected.delete(entityId);
+      const entity = this._e(entityId);
+      if (!this.isConnected || !entity || entity.state === expected || entity.state === "unavailable") return;
+      const name = (entity.attributes.friendly_name as string | undefined) ?? entityId;
+      this.dispatchEvent(new CustomEvent("hass-notification", {
+        detail: { message: this._t().not_applied(name) },
+        bubbles: true,
+        composed: true,
+      }));
+    }, REVERT_CHECK_MS);
   }
 }
 

@@ -12,6 +12,7 @@ src/                    ← TypeScript Source-Dateien
   translations.ts       ← i18n
   types.ts              ← TypeScript-Typen
   utils.ts              ← Hilfsfunktionen
+tests/                  ← Tests (Vitest + happy-dom)
 dist/                   ← Gebauter Output (NICHT manuell bearbeiten)
   google-family-link-card.js
 .github/workflows/      ← GitHub Actions
@@ -19,6 +20,7 @@ dist/                   ← Gebauter Output (NICHT manuell bearbeiten)
   auto-release.yml      ← Auto-Release bei Versionsänderung
   release.yml           ← Release-Asset bei Tag-Push (Legacy)
   hacs-validate.yml     ← HACS-Prüfung (Voraussetzung für den offiziellen Marketplace)
+  test.yml              ← Tests + Build bei Push und Pull Request
 hacs.json               ← HACS-Konfiguration (ohne Version!)
 package.json            ← npm-Konfiguration + Version
 rollup.config.js        ← Build-Konfiguration
@@ -55,7 +57,9 @@ Der Build- und Release-Prozess ist vollständig automatisiert:
 ## Entwicklungshinweise
 - `npm install --legacy-peer-deps` wegen Dependency-Konflikten
 - Build-Befehl: `npm run build` (Rollup)
-- Die Karte nutzt LitElement / lit-html
+- Tests: `npm test` (Vitest, braucht Node 22). Vor jedem Push laufen lassen; neue Funktionen bekommen Tests in `tests/`.
+- Die Karte ist ein Web Component ohne Framework (`HTMLElement` + `innerHTML`, kein Lit). Alle Werte aus Home Assistant mit `escapeHtml` maskieren.
+- Alle sichtbaren Texte, auch im Editor, gehören in `translations.ts` (Deutsch und Englisch).
 - Entity-Naming-Pattern: `sensor.<child>_family_link_<child>_*`
 - HACS erkennt Versionen über GitHub Releases
 

@@ -1,25 +1,28 @@
 {
     "name": "google-family-link-card",
-    "version": "1.4.2",
+    "version": "1.5.0",
     "description": "A Home Assistant Lovelace card for Google Family Link screen time",
     "keywords": [
-          "home-assistant",
-          "lovelace",
-          "custom-card",
-          "google-family-link"
+        "home-assistant",
+        "lovelace",
+        "custom-card",
+        "google-family-link"
     ],
     "license": "MIT",
     "scripts": {
-          "build": "rollup -c rollup.config.js",
-          "watch": "rollup -c rollup.config.js --watch"
+        "build": "rollup -c rollup.config.js",
+        "watch": "rollup -c rollup.config.js --watch",
+        "test": "vitest run"
     },
     "devDependencies": {
-          "@rollup/plugin-node-resolve": "^15.2.3",
-          "@rollup/plugin-typescript": "^11.1.6",
-          "lit": "^3.1.2",
-          "rollup": "^4.12.0",
-          "rollup-plugin-terser": "^7.0.2",
-          "tslib": "^2.6.2",
-          "typescript": "^5.3.3"
+        "@rollup/plugin-node-resolve": "^15.2.3",
+        "@rollup/plugin-typescript": "^11.1.6",
+        "happy-dom": "^21.0.4",
+        "rollup": "^4.12.0",
+        "rollup-plugin-terser": "^7.0.2",
+        "tslib": "^2.6.2",
+        "typescript": "^5.3.3",
+        "vite": "^8.4.3",
+        "vitest": "^5.1.2"
     }
 }

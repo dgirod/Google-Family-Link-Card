@@ -1,4 +1,5 @@
 import type { FamilyLinkCardConfig, HomeAssistant } from "./types";
+import { getTranslations } from "./translations";
 
 interface ChildOption {
   slug: string;
@@ -130,6 +131,7 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
     const devices = this._detectDevices(currentChild);
     const selectedDevices = new Set(cfg?.devices ?? []);
     const noIntegration = !!this._hass && children.length === 0;
+    const e = getTranslations(this._hass).editor;
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -204,15 +206,14 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
         ${noIntegration ? `
           <div class="warn-box">
             <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
-            <span>No HAFamilyLink entities found. Make sure the
-              <strong>HAFamilyLink</strong> integration is installed and configured.</span>
+            <span>${e.no_integration}</span>
           </div>` : ""}
 
-        <div class="sec-title"><ha-icon icon="mdi:account-child"></ha-icon>Child</div>
+        <div class="sec-title"><ha-icon icon="mdi:account-child"></ha-icon>${e.child}</div>
         <div class="field-wrap">
           ${children.length > 0 ? `
             <select id="child">
-              <option value="" ${!currentChild ? "selected" : ""}>— Select child —</option>
+              <option value="" ${!currentChild ? "selected" : ""}>${e.select_child}</option>
               ${children.map(c => `
                 <option value="${escE(c.slug)}" ${c.slug === currentChild ? "selected" : ""}>
                   ${escE(c.name)}
@@ -220,12 +221,12 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
             </select>` : `
             <input type="text" id="child"
               value="${escE(currentChild)}"
-              placeholder="e.g. john_smith" />
-            <span class="hint">Entity slug of the child (HAFamilyLink integration)</span>`}
+              placeholder="${escE(e.child_placeholder)}" />
+            <span class="hint">${e.child_hint}</span>`}
         </div>
 
         ${currentChild ? `
-          <div class="sec-title"><ha-icon icon="mdi:devices"></ha-icon>Devices</div>
+          <div class="sec-title"><ha-icon icon="mdi:devices"></ha-icon>${e.devices}</div>
           ${devices.length > 0 ? `
             <div class="device-grid">
               ${devices.map(d => {
@@ -238,45 +239,44 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
               }).join("")}
             </div>
             <span class="hint" style="margin-top:6px;display:block">
-              Select the devices that belong to this child
+              ${e.devices_hint}
             </span>` : `
             <span class="no-devices">
-              No devices auto-detected for this child yet.
-              Data will populate after the integration fetches its first update.
+              ${e.no_devices}
             </span>`}
-        ` : `<span class="no-child-hint">Select a child to configure devices.</span>`}
+        ` : `<span class="no-child-hint">${e.select_child_first}</span>`}
 
         <hr class="divider" />
 
-        <div class="sec-title"><ha-icon icon="mdi:tune"></ha-icon>Options</div>
+        <div class="sec-title"><ha-icon icon="mdi:tune"></ha-icon>${e.options}</div>
         <div class="field-wrap">
-          <label class="field-label">Display name (optional)</label>
+          <label class="field-label">${e.display_name}</label>
           <input type="text" id="name" value="${escE(cfg?.name)}"
-            placeholder="Overrides auto-detected name" />
+            placeholder="${escE(e.display_name_placeholder)}" />
         </div>
         <div class="field-wrap">
-          <label class="field-label">Max apps to show (1–10)</label>
+          <label class="field-label">${e.max_apps}</label>
           <input type="number" id="max_apps" value="${cfg?.max_apps ?? 5}" min="1" max="10" />
         </div>
         <div class="toggle-row">
           <input type="checkbox" id="show_devices" ${cfg?.show_devices !== false ? "checked" : ""} />
-          <span class="toggle-lbl">Show Devices section (add extra time)</span>
+          <span class="toggle-lbl">${e.show_devices}</span>
         </div>
         <div class="toggle-row">
           <input type="checkbox" id="show_apps" ${cfg?.show_apps !== false ? "checked" : ""} />
-          <span class="toggle-lbl">Show App Usage section</span>
+          <span class="toggle-lbl">${e.show_apps}</span>
         </div>
         <div class="toggle-row">
           <input type="checkbox" id="show_schedules" ${cfg?.show_schedules !== false ? "checked" : ""} />
-          <span class="toggle-lbl">Show Schedules section</span>
+          <span class="toggle-lbl">${e.show_schedules}</span>
         </div>
         <div class="toggle-row">
           <input type="checkbox" id="show_bedtime_toggle" ${cfg?.show_bedtime_toggle !== false ? "checked" : ""} />
-          <span class="toggle-lbl">Show Bedtime on/off switch</span>
+          <span class="toggle-lbl">${e.show_bedtime_toggle}</span>
         </div>
         <div class="toggle-row">
           <input type="checkbox" id="show_school_time_toggle" ${cfg?.show_school_time_toggle !== false ? "checked" : ""} />
-          <span class="toggle-lbl">Show School Time on/off switch</span>
+          <span class="toggle-lbl">${e.show_school_time_toggle}</span>
         </div>
       </div>`;
 
