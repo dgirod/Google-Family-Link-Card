@@ -189,4 +189,29 @@ describe("editor", () => {
     expect(labels).toContain("Schalter für Schulzeit anzeigen");
     expect(text(editor.shadowRoot!.querySelector(".sec-title"))).toBe("Kind");
   });
+
+  it("keeps the name field (and focus) while typing", () => {
+    const editor = document.createElement("google-family-link-card-editor") as Editor;
+    editor.hass = makeHass();
+    editor.setConfig({ type: "custom:google-family-link-card", child: "kid" });
+    document.body.appendChild(editor);
+    // Home Assistant feeds every emitted config straight back into setConfig.
+    editor.addEventListener("config-changed", (ev) => editor.setConfig((ev as CustomEvent).detail.config));
+    const input = editor.shadowRoot!.getElementById("name") as HTMLInputElement;
+    for (const v of ["E", "El", "Elé"]) {
+      input.value = v;
+      input.dispatchEvent(new Event("input"));
+    }
+    expect(editor.shadowRoot!.getElementById("name")).toBe(input);
+    expect(input.value).toBe("Elé");
+  });
+
+  it("still re-renders when the config changes from outside", () => {
+    const editor = document.createElement("google-family-link-card-editor") as Editor;
+    editor.hass = makeHass();
+    editor.setConfig({ type: "custom:google-family-link-card", child: "kid" });
+    document.body.appendChild(editor);
+    editor.setConfig({ type: "custom:google-family-link-card", child: "kid", name: "Neu" });
+    expect((editor.shadowRoot!.getElementById("name") as HTMLInputElement).value).toBe("Neu");
+  });
 });

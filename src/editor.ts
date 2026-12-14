@@ -14,6 +14,7 @@ interface DeviceOption {
 export class GoogleFamilyLinkCardEditor extends HTMLElement {
   private _hass: HomeAssistant | null = null;
   private _config: FamilyLinkCardConfig | null = null;
+  private _lastSent: string | null = null;
 
   constructor() {
     super();
@@ -27,8 +28,11 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
   }
 
   setConfig(config: FamilyLinkCardConfig): void {
+    // Home Assistant hands every config we emit straight back to us. Re-rendering
+    // then would rebuild the inputs and steal focus after each keystroke.
+    const echo = this._lastSent !== null && JSON.stringify(config) === this._lastSent;
     this._config = { ...config };
-    this._render();
+    if (!echo || !this.shadowRoot?.childElementCount) this._render();
   }
 
   // ── Auto-detection ──────────────────────────────────────────────────────────
@@ -288,7 +292,6 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
     const childEl = root.getElementById("child");
     if (childEl) {
       childEl.addEventListener("change", () => this._onChildChange());
-      if (childEl.tagName === "INPUT") childEl.addEventListener("input", () => this._onChildChange());
     }
     root.querySelectorAll<HTMLInputElement>(".device-cb").forEach((cb) => {
       cb.addEventListener("change", () => {
@@ -335,6 +338,8 @@ export class GoogleFamilyLinkCardEditor extends HTMLElement {
       show_school_time_toggle: showSchoolToggle,
     };
     if (name) config.name = name; else delete config.name;
+    this._config = config;
+    this._lastSent = JSON.stringify(config);
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
   }
 }

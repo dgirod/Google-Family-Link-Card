@@ -3,7 +3,7 @@ import { getTranslations, type Translations } from "./translations";
 import { minutesToDisplay, formatTime, escapeHtml, slugToName, packageToMdiIcon } from "./utils";
 import { GoogleFamilyLinkCardEditor } from "./editor";
 
-const CARD_VERSION = "1.5.1";
+const CARD_VERSION = "1.5.2";
 // HAFamilyLink sets a switch optimistically and reverts it when Google rejects the change.
 const REVERT_CHECK_MS = 8000;
 
